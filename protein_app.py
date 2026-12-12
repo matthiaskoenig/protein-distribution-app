@@ -1,8 +1,8 @@
+from importlib.metadata import version
+
 import pandas as pd
 import streamlit as st
-
 from protein_distribution import DATA_XLSX
-
 from protein_distribution.protein_info import get_protein_categories, get_proteins
 from protein_distribution.uniprot import (
     UniprotMetadata,
@@ -13,7 +13,6 @@ from protein_distribution.visualization import (
     plot_protein_abundance,
     plot_protein_histogram,
 )
-
 
 st.set_page_config(
     page_title=None,
@@ -114,4 +113,48 @@ with col2:
     st.pyplot(fig)
 
 df_protein = df_abundance[df_abundance.protein == protein_id]
-st.dataframe(df_protein, use_container_width=True)
+st.dataframe(df_protein, width="stretch")
+
+# Footer, as on every web app of the lab: what the app is built with (the protein-distribution
+# package with its installed release), where its code is, and whose lab develops it.
+# protein-distribution is linked on PyPI, its public home.
+protein_distribution_version = version("protein-distribution")
+st.markdown(
+    f"""
+<style>
+.lab-footer {{
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.25rem 1.5rem;
+    margin-top: 2rem;
+    padding: 0.75rem 0 1rem;
+    border-top: 1px solid rgba(128, 128, 128, 0.25);
+    opacity: 0.65;
+    font-size: 0.78rem;
+    line-height: 1.5;
+}}
+.lab-footer a {{
+    color: inherit !important;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}}
+.lab-footer .nowrap {{
+    white-space: nowrap;
+}}
+</style>
+<footer class="lab-footer">
+<span>
+Protein distribution · built with
+<a href="https://pypi.org/project/protein-distribution/" target="_blank" rel="noopener">protein-distribution</a>
+<a href="https://pypi.org/project/protein-distribution/{protein_distribution_version}/" target="_blank" rel="noopener">{protein_distribution_version}</a>
+· <span class="nowrap"><a href="https://github.com/matthiaskoenig/protein-distribution-app" target="_blank" rel="noopener">GitHub</a> (LGPL-3.0)</span>
+</span>
+<span>
+&copy; 2023-2026 Matthias König
+· <a href="https://livermetabolism.com" target="_blank" rel="noopener">livermetabolism.com</a>
+</span>
+</footer>
+""",
+    unsafe_allow_html=True,
+)
